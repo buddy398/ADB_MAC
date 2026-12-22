@@ -1,0 +1,115 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="using:AdbDeck.Views"
+        xmlns:mi="using:Material.Icons.Avalonia"
+        x:Class="AdbDeck.MainWindow"
+        Title="ADB Deck"
+        Icon="/Assets/app.ico"
+        Width="1240" Height="800" MinWidth="1000" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource AppBackgroundBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}">
+
+    <Window.KeyBindings>
+        <KeyBinding Gesture="F5" Command="{Binding RefreshCommand}" />
+        <!-- macOS 에서 익숙한 새로고침 단축키 -->
+        <KeyBinding Gesture="Meta+R" Command="{Binding RefreshCommand}" />
+    </Window.KeyBindings>
+
+    <Grid x:Name="Root" ColumnDefinitions="84,*" Background="{DynamicResource AppBackgroundBrush}">
+
+        <!-- 내비게이션 -->
+        <DockPanel Margin="8,10,8,12">
+            <Image DockPanel.Dock="Top" Source="/Assets/app.png" Width="44" Height="44" Margin="0,0,0,14" />
+
+            <StackPanel DockPanel.Dock="Bottom">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,8"
+                            ToolTip.Tip="{Binding AdbStatusText}">
+                    <Ellipse Width="7" Height="7" Fill="{Binding AdbStatusBrush}" VerticalAlignment="Center" />
+                    <TextBlock Text="adb" Classes="caption" FontSize="11" Margin="5,0,0,0" />
+                </StackPanel>
+                <Button Classes="nav" Command="{Binding NavigateCommand}" CommandParameter="Settings"
+                        Classes.selected="{Binding Page, Converter={StaticResource EnumEquals}, ConverterParameter=Settings}">
+                    <Grid>
+                        <Border Classes="pill" />
+                        <StackPanel VerticalAlignment="Center">
+                            <mi:MaterialIcon Kind="CogOutline" Width="22" Height="22" />
+                            <TextBlock Text="설정" FontSize="11" Margin="0,4,0,0" HorizontalAlignment="Center" />
+                        </StackPanel>
+                    </Grid>
+                </Button>
+            </StackPanel>
+
+            <StackPanel>
+                <Button Classes="nav" Command="{Binding NavigateCommand}" CommandParameter="Devices"
+                        Classes.selected="{Binding Page, Converter={StaticResource EnumEquals}, ConverterParameter=Devices}">
+                    <Grid>
+                        <Border Classes="pill" />
+                        <StackPanel VerticalAlignment="Center">
+                            <mi:MaterialIcon Kind="Cellphone" Width="22" Height="22" />
+                            <TextBlock Text="장비" FontSize="11" Margin="0,4,0,0" HorizontalAlignment="Center" />
+                        </StackPanel>
+                    </Grid>
+                </Button>
+                <Button Classes="nav" Command="{Binding NavigateCommand}" CommandParameter="Scan"
+                        Classes.selected="{Binding Page, Converter={StaticResource EnumEquals}, ConverterParameter=Scan}">
+                    <Grid>
+                        <Border Classes="pill" />
+                        <StackPanel VerticalAlignment="Center">
+                            <mi:MaterialIcon Kind="Magnify" Width="22" Height="22" />
+                            <TextBlock Text="스캔" FontSize="11" Margin="0,4,0,0" HorizontalAlignment="Center" />
+                        </StackPanel>
+                    </Grid>
+                </Button>
+                <Button Classes="nav" Command="{Binding NavigateCommand}" CommandParameter="Install"
+                        Classes.selected="{Binding Page, Converter={StaticResource EnumEquals}, ConverterParameter=Install}">
+                    <Grid>
+                        <Border Classes="pill" />
+                        <StackPanel VerticalAlignment="Center">
+                            <mi:MaterialIcon Kind="Download" Width="22" Height="22" />
+                            <TextBlock Text="설치" FontSize="11" Margin="0,4,0,0" HorizontalAlignment="Center" />
+                        </StackPanel>
+                    </Grid>
+                </Button>
+                <Button x:Name="CommandsNav" Classes="nav" Command="{Binding NavigateCommand}" CommandParameter="Commands"
+                        Classes.selected="{Binding Page, Converter={StaticResource EnumEquals}, ConverterParameter=Commands}">
+                    <Grid>
+                        <Border Classes="pill" />
+                        <StackPanel VerticalAlignment="Center">
+                            <mi:MaterialIcon Kind="Console" Width="22" Height="22" />
+                            <TextBlock Text="명령어" FontSize="11" Margin="0,4,0,0" HorizontalAlignment="Center" />
+                        </StackPanel>
+                    </Grid>
+                </Button>
+            </StackPanel>
+        </DockPanel>
+
+        <!-- 페이지 -->
+        <Border Grid.Column="1" CornerRadius="10,0,0,0" BorderThickness="1,1,0,0"
+                Background="{DynamicResource LayerBrush}"
+                BorderBrush="{DynamicResource CardStrokeBrush}">
+            <Grid>
+                <views:DevicesView IsVisible="{Binding Page, Converter={StaticResource EnumEquals}, ConverterParameter=Devices}" />
+                <views:ScanView IsVisible="{Binding Page, Converter={StaticResource EnumEquals}, ConverterParameter=Scan}" />
+                <views:InstallView IsVisible="{Binding Page, Converter={StaticResource EnumEquals}, ConverterParameter=Install}" />
+                <views:CommandsView x:Name="CommandsPage"
+                                    IsVisible="{Binding Page, Converter={StaticResource EnumEquals}, ConverterParameter=Commands}" />
+                <views:SettingsView IsVisible="{Binding Page, Converter={StaticResource EnumEquals}, ConverterParameter=Settings}" />
+            </Grid>
+        </Border>
+
+        <!-- 알림 -->
+        <Border Grid.ColumnSpan="2" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,28"
+                CornerRadius="10" Padding="16,11" BorderThickness="1"
+                Background="{DynamicResource CardBrush}"
+                BorderBrush="{DynamicResource CardStrokeBrush}"
+                BoxShadow="0 4 24 0 #48000000"
+                IsVisible="{Binding IsToastVisible}">
+            <StackPanel Orientation="Horizontal">
+                <mi:MaterialIcon Kind="{Binding ToastIcon}" Foreground="{Binding ToastBrush}"
+                                 VerticalAlignment="Top" Margin="0,1,10,0" />
+                <TextBlock Text="{Binding ToastMessage}" TextWrapping="Wrap" MaxWidth="560" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

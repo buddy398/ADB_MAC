@@ -1,0 +1,146 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="AdbDeck.Views.SettingsView">
+    <UserControl.Styles>
+        <!-- 설정 한 줄: 왼쪽 설명, 오른쪽 컨트롤 -->
+        <Style Selector="Grid.row">
+            <Setter Property="Margin" Value="0,14,0,0" />
+        </Style>
+        <Style Selector="Grid.row > TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Grid.row > ToggleSwitch, Grid.row > TextBox, Grid.row > ComboBox, Grid.row > Button">
+            <Setter Property="HorizontalAlignment" Value="Right" />
+        </Style>
+        <Style Selector="Grid.row > TextBox, Grid.row > ComboBox">
+            <Setter Property="Width" Value="160" />
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <!-- 넓은 창에서는 860px 까지만 늘어나고 왼쪽에 붙는다 -->
+        <StackPanel Margin="28,22,28,28" MaxWidth="860" HorizontalAlignment="Left" MinWidth="560">
+            <TextBlock Text="설정" Classes="pageTitle" />
+            <TextBlock Text="변경한 내용은 바로 저장됩니다." Classes="caption" Margin="0,4,0,0" />
+
+            <!-- 도구 경로 -->
+            <Border Classes="card" Margin="0,18,0,0">
+                <StackPanel>
+                    <TextBlock Text="도구 경로" Classes="cardTitle" />
+                    <TextBlock Text="비워 두면 PATH 와 일반적인 설치 위치에서 자동으로 찾습니다."
+                               Classes="caption" Margin="0,4,0,0" />
+
+                    <TextBlock Text="adb" Classes="caption" Margin="0,16,0,6" />
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBox Text="{Binding Settings.AdbPath, UpdateSourceTrigger=LostFocus}" Watermark="자동 감지" />
+                        <Button Grid.Column="1" Content="찾아보기" Margin="8,0,0,0" Command="{Binding BrowseAdbCommand}" />
+                    </Grid>
+                    <StackPanel Orientation="Horizontal" Margin="0,7,0,0">
+                        <Ellipse Width="7" Height="7" Fill="{Binding AdbStatusBrush}" VerticalAlignment="Center" Margin="0,0,7,0" />
+                        <TextBlock Text="{Binding AdbStatusText}" Classes="caption" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+
+                    <TextBlock Text="scrcpy" Classes="caption" Margin="0,16,0,6" />
+                    <Grid ColumnDefinitions="*,Auto">
+                        <TextBox Text="{Binding Settings.ScrcpyPath, UpdateSourceTrigger=LostFocus}" Watermark="자동 감지" />
+                        <Button Grid.Column="1" Content="찾아보기" Margin="8,0,0,0" Command="{Binding BrowseScrcpyCommand}" />
+                    </Grid>
+                    <TextBlock Text="{Binding ScrcpyStatusText}" Classes="caption" Margin="0,7,0,0"
+                               TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </Border>
+
+            <!-- scrcpy 옵션 -->
+            <Border Classes="card" Margin="0,14,0,0">
+                <StackPanel>
+                    <TextBlock Text="미러링 (scrcpy)" Classes="cardTitle" />
+
+                    <Grid Classes="row">
+                        <StackPanel HorizontalAlignment="Left">
+                            <TextBlock Text="최대 해상도" />
+                            <TextBlock Text="긴 쪽 기준 픽셀. 낮출수록 가볍고 빠릅니다." Classes="caption" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <ComboBox ItemsSource="{Binding MaxSizeOptions}" DisplayMemberBinding="{Binding Label}"
+                                  SelectedValueBinding="{Binding Value}" SelectedValue="{Binding Settings.ScrcpyMaxSize}" />
+                    </Grid>
+                    <Grid Classes="row">
+                        <TextBlock Text="비디오 비트레이트 (Mbps)" />
+                        <TextBox Text="{Binding Settings.ScrcpyBitRate, UpdateSourceTrigger=LostFocus}" />
+                    </Grid>
+                    <Grid Classes="row">
+                        <TextBlock Text="최대 FPS (0 = 제한 없음)" />
+                        <TextBox Text="{Binding Settings.ScrcpyMaxFps, UpdateSourceTrigger=LostFocus}" />
+                    </Grid>
+                    <Grid Classes="row">
+                        <TextBlock Text="미러링 중 장비 화면 끄기" />
+                        <ToggleSwitch IsChecked="{Binding Settings.ScrcpyTurnScreenOff}" />
+                    </Grid>
+                    <Grid Classes="row">
+                        <TextBlock Text="연결되어 있는 동안 절전 방지" />
+                        <ToggleSwitch IsChecked="{Binding Settings.ScrcpyStayAwake}" />
+                    </Grid>
+                    <Grid Classes="row">
+                        <TextBlock Text="창을 항상 위에 표시" />
+                        <ToggleSwitch IsChecked="{Binding Settings.ScrcpyAlwaysOnTop}" />
+                    </Grid>
+                    <Grid Classes="row">
+                        <TextBlock Text="터치 위치 표시" />
+                        <ToggleSwitch IsChecked="{Binding Settings.ScrcpyShowTouches}" />
+                    </Grid>
+                    <Grid Classes="row">
+                        <TextBlock Text="오디오 전달 끄기" />
+                        <ToggleSwitch IsChecked="{Binding Settings.ScrcpyNoAudio}" />
+                    </Grid>
+
+                    <TextBlock Text="추가 인자" Classes="caption" Margin="0,16,0,6" />
+                    <TextBox Text="{Binding Settings.ScrcpyExtraArgs, UpdateSourceTrigger=LostFocus}"
+                             FontFamily="{StaticResource MonoFont}" Watermark="--no-control --window-borderless" />
+                </StackPanel>
+            </Border>
+
+            <!-- 장비 목록 -->
+            <Border Classes="card" Margin="0,14,0,0">
+                <StackPanel>
+                    <TextBlock Text="장비 목록" Classes="cardTitle" />
+                    <Grid Classes="row">
+                        <TextBlock Text="자동 새로고침" />
+                        <ToggleSwitch IsChecked="{Binding Settings.AutoRefresh}" />
+                    </Grid>
+                    <Grid Classes="row">
+                        <TextBlock Text="새로고침 간격 (초)" />
+                        <TextBox Text="{Binding Settings.RefreshSeconds, UpdateSourceTrigger=LostFocus}" />
+                    </Grid>
+                    <Grid Classes="row">
+                        <StackPanel HorizontalAlignment="Left">
+                            <TextBlock Text="시작할 때 저장된 장비에 자동 연결" />
+                            <TextBlock Text="목록에 있는 IP 장비에 adb connect 를 시도합니다." Classes="caption" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <ToggleSwitch IsChecked="{Binding Settings.AutoConnectOnStart}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- 관리 -->
+            <Border Classes="card" Margin="0,14,0,0">
+                <StackPanel>
+                    <TextBlock Text="관리" Classes="cardTitle" />
+                    <Grid Classes="row">
+                        <StackPanel HorizontalAlignment="Left">
+                            <TextBlock Text="ADB 서버 다시 시작" />
+                            <TextBlock Text="kill-server 후 start-server. 무선 연결은 모두 끊어집니다." Classes="caption" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <Button Content="다시 시작" Command="{Binding RestartServerCommand}" />
+                    </Grid>
+                    <Grid Classes="row">
+                        <StackPanel HorizontalAlignment="Left" Margin="0,0,120,0">
+                            <TextBlock Text="데이터 파일" />
+                            <TextBlock Text="{Binding DataFilePath, Mode=OneTime}" Classes="caption mono" Margin="0,2,0,0"
+                                       TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <Button Content="폴더 열기" Command="{Binding OpenDataFolderCommand}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

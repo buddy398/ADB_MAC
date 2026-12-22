@@ -1,0 +1,228 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mi="using:Material.Icons.Avalonia"
+             x:Class="AdbDeck.Views.ScanView">
+    <DockPanel Margin="28,22,28,0">
+
+        <StackPanel DockPanel.Dock="Top">
+            <TextBlock Text="스캔" Classes="pageTitle" />
+            <TextBlock Text="IP 범위와 포트를 지정해 네트워크에서 ADB 포트가 열린 장비를 찾습니다."
+                       Classes="caption" Margin="0,4,0,0" />
+        </StackPanel>
+
+        <!-- 스캔 조건 -->
+        <Border DockPanel.Dock="Top" Classes="card" Margin="0,18,0,0">
+            <StackPanel>
+                <Grid ColumnDefinitions="*,200,120,Auto,Auto" RowDefinitions="Auto,Auto">
+                    <TextBlock Text="IP 범위" Classes="caption" Margin="0,0,0,6" />
+                    <TextBlock Grid.Column="1" Text="포트" Classes="caption" Margin="10,0,0,6" />
+                    <TextBlock Grid.Column="2" Text="타임아웃 (ms)" Classes="caption" Margin="10,0,0,6" />
+
+                    <TextBox Grid.Row="1" Text="{Binding Settings.ScanRange}" FontFamily="{StaticResource MonoFont}"
+                             Watermark="192.168.0.1-254  ·  192.168.0.x  ·  192.168.0.0/24" KeyDown="Field_KeyDown" />
+                    <TextBox Grid.Row="1" Grid.Column="1" Margin="10,0,0,0" Text="{Binding Settings.ScanPorts}"
+                             FontFamily="{StaticResource MonoFont}" Watermark="5555, 5556-5560" KeyDown="Field_KeyDown" />
+                    <TextBox Grid.Row="1" Grid.Column="2" Margin="10,0,0,0"
+                             Text="{Binding Settings.ScanTimeoutMs, UpdateSourceTrigger=LostFocus}"
+                             FontFamily="{StaticResource MonoFont}" KeyDown="Field_KeyDown" />
+
+                    <Button Grid.Row="1" Grid.Column="3" Classes="primary" Margin="10,0,0,0" MinWidth="112"
+                            HorizontalContentAlignment="Center" Command="{Binding ScanCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <mi:MaterialIcon Kind="Magnify" Width="16" Height="16" />
+                            <TextBlock Text="{Binding ScanButtonText}" />
+                        </StackPanel>
+                    </Button>
+                    <Button Grid.Row="1" Grid.Column="4" Margin="8,0,0,0" Content="mDNS 검색" Command="{Binding MdnsCommand}"
+                            ToolTip.Tip="무선 디버깅을 켠 장비를 adb mdns 로 찾습니다 (포트가 매번 바뀌는 장비용)" />
+                </Grid>
+
+                <!-- 이 컴퓨터의 네트워크: 어댑터별 IP · 게이트웨이 · DNS. 범위 칩을 누르면 스캔 범위로 들어간다 -->
+                <Grid ColumnDefinitions="86,*,Auto" Margin="0,16,0,0">
+                    <TextBlock Text="내 네트워크" Classes="caption" Margin="0,5,0,0" />
+                    <TextBlock Grid.Column="1" Text="연결된 네트워크가 없습니다." Classes="caption" Margin="0,5,0,0"
+                               IsVisible="{Binding !Networks.Count}" />
+
+                    <ItemsControl Grid.Column="1" ItemsSource="{Binding Networks}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <!-- 어댑터 하나를 한 줄로: 이름 | IP | 게이트웨이 | DNS. 창이 좁으면 다음 줄로 넘어간다 -->
+                                <WrapPanel Margin="0,0,0,6">
+                                    <StackPanel Orientation="Horizontal" Height="26">
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="12.5" VerticalAlignment="Center" />
+                                        <Border Classes="chip" Margin="8,0,0,0" Padding="7,1" VerticalAlignment="Center"
+                                                IsVisible="{Binding Mode, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                            <TextBlock Text="{Binding Mode}" Classes="chipText" FontSize="11" />
+                                        </Border>
+                                    </StackPanel>
+
+                                    <StackPanel Orientation="Horizontal" Height="26">
+                                        <Rectangle Classes="divider" />
+                                        <TextBlock Text="IP" Classes="caption" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                        <ItemsControl ItemsSource="{Binding Addresses}" VerticalAlignment="Center">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <StackPanel Orientation="Horizontal" />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <StackPanel Orientation="Horizontal" Margin="0,0,12,0">
+                                                        <TextBlock Text="{Binding Address}" Classes="mono" FontSize="12.5"
+                                                                   VerticalAlignment="Center" Margin="0,0,7,0" />
+                                                        <Button Classes="chip" Content="{Binding Range}"
+                                                                ToolTip.Tip="이 대역을 스캔 범위로 입력"
+                                                                Command="{Binding $parent[UserControl].DataContext.UseRangeCommand}"
+                                                                CommandParameter="{Binding Range}" />
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+
+                                    <StackPanel Orientation="Horizontal" Height="26">
+                                        <Rectangle Classes="divider" Margin="2,0,14,0" />
+                                        <TextBlock Text="게이트웨이" Classes="caption" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                        <TextBlock Text="{Binding Gateway}" Classes="mono" FontSize="12.5" VerticalAlignment="Center" />
+                                    </StackPanel>
+
+                                    <StackPanel Orientation="Horizontal" Height="26">
+                                        <Rectangle Classes="divider" />
+                                        <TextBlock Text="DNS" Classes="caption" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                        <TextBlock Text="{Binding Dns}" Classes="mono" FontSize="12.5" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </WrapPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <Button Grid.Column="2" Classes="icon small" VerticalAlignment="Top" Margin="8,-2,0,0"
+                            ToolTip.Tip="네트워크 정보 새로고침" Command="{Binding RefreshNetworksCommand}">
+                        <mi:MaterialIcon Kind="Refresh" Width="16" Height="16" />
+                    </Button>
+                </Grid>
+
+                <!-- 입력 예시: "예시" 옆 버튼으로 접고 편다. 예시를 누르면 입력 칸에 채워진다 -->
+                <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                    <TextBlock Text="예시" Classes="caption" VerticalAlignment="Center" Margin="0,0,6,0" />
+                    <ToggleButton Classes="chevron" ToolTip.Tip="입력 예시 접기 / 펼치기"
+                                  IsChecked="{Binding Settings.ScanExamplesExpanded}">
+                        <Panel>
+                            <mi:MaterialIcon Kind="ChevronDown" Width="16" Height="16" IsVisible="{Binding !Settings.ScanExamplesExpanded}" />
+                            <mi:MaterialIcon Kind="ChevronUp" Width="16" Height="16" IsVisible="{Binding Settings.ScanExamplesExpanded}" />
+                        </Panel>
+                    </ToggleButton>
+                </StackPanel>
+
+                <Grid ColumnDefinitions="86,*" RowDefinitions="Auto,Auto" Margin="0,8,0,0"
+                      IsVisible="{Binding Settings.ScanExamplesExpanded}">
+                    <TextBlock Text="IP 범위" Classes="caption" Margin="0,5,10,0" />
+                    <ItemsControl Grid.Column="1" ItemsSource="{Binding RangeExamples}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,18,6">
+                                    <Button Classes="chip" Content="{Binding Text}" Margin="0,0,7,0" ToolTip.Tip="눌러서 입력"
+                                            Command="{Binding $parent[UserControl].DataContext.UseRangeCommand}"
+                                            CommandParameter="{Binding Text}" />
+                                    <TextBlock Text="{Binding Description}" Classes="caption" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock Grid.Row="1" Text="포트" Classes="caption" Margin="0,5,10,0" />
+                    <ItemsControl Grid.Row="1" Grid.Column="1" ItemsSource="{Binding PortExamples}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,18,0">
+                                    <Button Classes="chip" Content="{Binding Text}" Margin="0,0,7,0" ToolTip.Tip="눌러서 입력"
+                                            Command="{Binding $parent[UserControl].DataContext.UsePortsCommand}"
+                                            CommandParameter="{Binding Text}" />
+                                    <TextBlock Text="{Binding Description}" Classes="caption" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Grid>
+
+                <!-- 진행 상황 -->
+                <StackPanel Margin="0,14,0,0"
+                            IsVisible="{Binding ScanStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                    <ProgressBar Height="4" MinHeight="4" Minimum="0" Maximum="100" Value="{Binding ScanProgress, Mode=OneWay}"
+                                 IsVisible="{Binding IsScanning}" Margin="0,0,0,8" />
+                    <TextBlock Text="{Binding ScanStatus}" Classes="caption" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- 결과 -->
+        <Grid DockPanel.Dock="Top" Margin="0,20,0,12">
+            <TextBlock Text="{Binding ScanResultTitle}" Classes="cardTitle" FontSize="15" />
+            <Button HorizontalAlignment="Right" Content="모두 연결" Command="{Binding ConnectAllHitsCommand}"
+                    IsVisible="{Binding HasConnectableResults}" />
+        </Grid>
+
+        <Grid>
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,60"
+                        IsVisible="{Binding !ScanResults.Count}">
+                <mi:MaterialIcon Kind="Lan" Width="48" Height="48" HorizontalAlignment="Center"
+                                 Foreground="{DynamicResource TextTertiaryBrush}" />
+                <TextBlock Text="스캔 결과가 여기에 표시됩니다" FontSize="16" FontWeight="SemiBold"
+                           HorizontalAlignment="Center" Margin="0,14,0,0" />
+                <TextBlock Text="포트가 열린 장비는 ADB 응답까지 확인하고, 응답은 하지만 ADB 포트가 닫힌 장비도 함께 보여 줍니다."
+                           Classes="caption" HorizontalAlignment="Center" Margin="0,6,0,0" />
+            </StackPanel>
+
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl ItemsSource="{Binding ScanResults}" Margin="0,0,0,20">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Classes="card" Width="258" Margin="0,0,14,14">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Address}" Classes="mono" FontSize="15" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding Name}" Classes="caption" Margin="0,3,0,0" TextWrapping="Wrap"
+                                               IsVisible="{Binding Name, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                    <WrapPanel Margin="0,10,0,0">
+                                        <Border CornerRadius="10" Padding="8,3" Margin="0,0,6,6" Background="{Binding SourceBackBrush}">
+                                            <TextBlock Text="{Binding SourceText}" FontSize="11.5" FontWeight="SemiBold"
+                                                       Foreground="{Binding SourceBrush}" />
+                                        </Border>
+                                        <Border Classes="chip" IsVisible="{Binding IsRegistered}">
+                                            <TextBlock Text="목록에 있음" Classes="chipText" />
+                                        </Border>
+                                    </WrapPanel>
+                                    <Grid ColumnDefinitions="*,*" Margin="0,8,0,0" IsEnabled="{Binding IsIdle}"
+                                          IsVisible="{Binding ShowActions}">
+                                        <Button Classes="primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                                Content="연결" IsEnabled="{Binding CanConnect}"
+                                                Command="{Binding $parent[UserControl].DataContext.ConnectHitCommand}"
+                                                CommandParameter="{Binding}" />
+                                        <Button Grid.Column="1" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                                Margin="8,0,0,0" Content="목록에 추가" IsEnabled="{Binding CanAdd}"
+                                                Command="{Binding $parent[UserControl].DataContext.AddHitCommand}"
+                                                CommandParameter="{Binding}" />
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Grid>
+    </DockPanel>
+</UserControl>

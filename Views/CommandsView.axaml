@@ -1,0 +1,289 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mi="using:Material.Icons.Avalonia"
+             x:Class="AdbDeck.Views.CommandsView">
+    <Grid ColumnDefinitions="380,*" Margin="28,22,28,22">
+
+        <!-- 저장된 명령어 -->
+        <DockPanel>
+            <StackPanel DockPanel.Dock="Top">
+                <TextBlock Text="명령어" Classes="pageTitle" />
+                <TextBlock Text="자주 쓰는 ADB 명령을 저장해 두고 선택한 장비로 보냅니다."
+                           Classes="caption" Margin="0,4,0,0" />
+            </StackPanel>
+
+            <!-- 프로젝트: 선택한 프로젝트의 패키지명이 명령의 {pkg} 자리에 들어간다 -->
+            <Border DockPanel.Dock="Top" Classes="card" Padding="12,10,8,10" Margin="0,14,0,0">
+                <Grid ColumnDefinitions="62,*,Auto" RowDefinitions="Auto,Auto">
+                    <TextBlock Text="프로젝트" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <ComboBox Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Projects}"
+                              SelectedItem="{Binding SelectedProject}" DisplayMemberBinding="{Binding Name}" />
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="4,0,0,0">
+                        <Button Classes="icon small" ToolTip.Tip="프로젝트 추가" Command="{Binding AddProjectCommand}">
+                            <mi:MaterialIcon Kind="Plus" Width="16" Height="16" />
+                        </Button>
+                        <Button Classes="icon small" ToolTip.Tip="프로젝트명 · 패키지명 편집" Command="{Binding EditProjectCommand}">
+                            <mi:MaterialIcon Kind="PencilOutline" Width="16" Height="16" />
+                        </Button>
+                        <Button Classes="icon small" ToolTip.Tip="프로젝트 삭제" Command="{Binding DeleteProjectCommand}">
+                            <mi:MaterialIcon Kind="TrashCanOutline" Width="16" Height="16" />
+                        </Button>
+                    </StackPanel>
+
+                    <TextBlock Grid.Row="1" Text="패키지명" Classes="caption" VerticalAlignment="Center" Margin="0,8,0,0" />
+                    <TextBox Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,8,4,0"
+                             FontFamily="{StaticResource MonoFont}" IsEnabled="{Binding HasProject}"
+                             Text="{Binding SelectedProject.PackageName}" Watermark="com.example.app"
+                             ToolTip.Tip="명령의 {pkg} 자리에 들어갑니다" />
+                </Grid>
+            </Border>
+
+            <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" Margin="0,10,0,10">
+                <TextBox Text="{Binding CommandFilter}" Watermark="명령어 · 분류 검색" />
+                <Button Grid.Column="1" Classes="icon" Margin="6,0,0,0" ToolTip.Tip="분류 모두 접기 / 펼치기"
+                        Command="{Binding ToggleGroupsCommand}">
+                    <mi:MaterialIcon Kind="UnfoldLessHorizontal" />
+                </Button>
+                <Button Grid.Column="2" Margin="6,0,0,0" Command="{Binding AddCommandCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <mi:MaterialIcon Kind="Plus" Width="16" Height="16" />
+                        <TextBlock Text="추가" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+
+            <TextBlock DockPanel.Dock="Top" Text="검색 결과가 없습니다." Classes="caption" Margin="6,8,0,0"
+                       IsVisible="{Binding !CommandSections.Count}" />
+
+            <!-- 섹션(일반 / 패키지 / 내 PC / 프로젝트 테스트) → 분류 → 명령. 제목을 누르면 접고 편다 -->
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,0,-8,0">
+                <ItemsControl ItemsSource="{Binding CommandSections}" Margin="0,0,8,0">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Margin="0,0,0,6">
+                                <!-- 섹션 제목 -->
+                                <ToggleButton Classes="header" IsChecked="{Binding IsExpanded}" ToolTip.Tip="{Binding Description}">
+                                    <Grid ColumnDefinitions="22,Auto,*,Auto">
+                                        <Panel HorizontalAlignment="Left">
+                                            <mi:MaterialIcon Kind="ChevronRight" Width="16" Height="16" IsVisible="{Binding !IsExpanded}"
+                                                             Foreground="{DynamicResource TextSecondaryBrush}" />
+                                            <mi:MaterialIcon Kind="ChevronDown" Width="16" Height="16" IsVisible="{Binding IsExpanded}"
+                                                             Foreground="{DynamicResource TextSecondaryBrush}" />
+                                        </Panel>
+                                        <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="14" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource AccentTextBrush}" />
+                                        <Rectangle Grid.Column="2" Height="1" Margin="10,2,10,0" VerticalAlignment="Center" Opacity="0.55"
+                                                   Fill="{DynamicResource TextTertiaryBrush}" />
+                                        <TextBlock Grid.Column="3" Text="{Binding Count, StringFormat='{}{0}개'}"
+                                                   Classes="caption" VerticalAlignment="Center" />
+                                    </Grid>
+                                </ToggleButton>
+
+                                <StackPanel IsVisible="{Binding IsExpanded}">
+                                    <!-- 프로젝트 테스트 섹션: 이 프로젝트 전용 명령을 여기서 추가한다 -->
+                                    <Grid Margin="16,2,8,8" IsVisible="{Binding IsProject}">
+                                        <TextBlock Text="이 프로젝트의 테스트 명령이 아직 없습니다." Classes="caption"
+                                                   VerticalAlignment="Center" IsVisible="{Binding IsEmpty}" />
+                                        <Button HorizontalAlignment="Right" Padding="10,4" FontSize="12"
+                                                Command="{Binding $parent[UserControl].DataContext.AddProjectTestCommand}">
+                                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                                <mi:MaterialIcon Kind="Plus" Width="14" Height="14" />
+                                                <TextBlock Text="테스트 명령 추가" />
+                                            </StackPanel>
+                                        </Button>
+                                    </Grid>
+
+                                    <ItemsControl ItemsSource="{Binding Groups}" Margin="10,0,0,0">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Margin="0,0,0,2">
+                                                    <!-- 분류 제목 -->
+                                                    <ToggleButton Classes="header" IsChecked="{Binding IsExpanded}">
+                                                        <Grid ColumnDefinitions="22,*,Auto">
+                                                            <Panel HorizontalAlignment="Left">
+                                                                <mi:MaterialIcon Kind="ChevronRight" Width="16" Height="16"
+                                                                                 IsVisible="{Binding !IsExpanded}"
+                                                                                 Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                                <mi:MaterialIcon Kind="ChevronDown" Width="16" Height="16"
+                                                                                 IsVisible="{Binding IsExpanded}"
+                                                                                 Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                            </Panel>
+                                                            <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold"
+                                                                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                                            <Border Grid.Column="2" Classes="chip" Margin="0" Padding="8,1">
+                                                                <TextBlock Text="{Binding Count}" Classes="chipText" />
+                                                            </Border>
+                                                        </Grid>
+                                                    </ToggleButton>
+
+                                                    <ItemsControl ItemsSource="{Binding Items}" Margin="0,4,0,6" IsVisible="{Binding IsExpanded}">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <Border Classes="card" Padding="14,10,8,10" Margin="0,0,0,6">
+                                                                    <Grid ColumnDefinitions="*,Auto">
+                                                                        <StackPanel VerticalAlignment="Center">
+                                                                            <!-- 칩은 오른쪽에 고정하고, 이름이 남는 폭을 쓰다가 넘치면 줄인다 -->
+                                                                            <DockPanel>
+                                                                                <Border DockPanel.Dock="Right" Classes="chip" Margin="6,0,0,0" Padding="7,1"
+                                                                                        IsVisible="{Binding Confirm}"
+                                                                                        ToolTip.Tip="실행 전에 대상 장비를 보여 주고 확인을 받습니다">
+                                                                                    <TextBlock Text="확인 후 실행" Classes="chipText" FontSize="11" />
+                                                                                </Border>
+                                                                                <Border DockPanel.Dock="Right" Classes="chip" Margin="6,0,0,0" Padding="7,1"
+                                                                                        IsVisible="{Binding Elevated}"
+                                                                                        ToolTip.Tip="관리자 권한으로 실행합니다">
+                                                                                    <TextBlock Text="관리자" Classes="chipText" FontSize="11" />
+                                                                                </Border>
+                                                                                <Border DockPanel.Dock="Right" Classes="chip" Margin="6,0,0,0" Padding="7,1"
+                                                                                        IsVisible="{Binding IsGlobal}"
+                                                                                        ToolTip.Tip="장비 지정 없이 한 번만 실행">
+                                                                                    <TextBlock Text="전역" Classes="chipText" FontSize="11" />
+                                                                                </Border>
+                                                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold"
+                                                                                           TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
+                                                                            </DockPanel>
+                                                                            <TextBlock Text="{Binding Summary}" Classes="caption mono" Margin="0,4,0,0"
+                                                                                       TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Command}" />
+                                                                            <TextBlock Text="{Binding Description}" Classes="caption tertiary" Margin="0,3,0,0"
+                                                                                       TextTrimming="CharacterEllipsis"
+                                                                                       IsVisible="{Binding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                                                        </StackPanel>
+                                                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0,0,0">
+                                                                            <Button Classes="icon run" ToolTip.Tip="실행"
+                                                                                    Command="{Binding $parent[UserControl].DataContext.RunSavedCommand}"
+                                                                                    CommandParameter="{Binding}">
+                                                                                <mi:MaterialIcon Kind="PlayOutline" Width="20" Height="20" />
+                                                                            </Button>
+                                                                            <Button Classes="icon" ToolTip.Tip="편집"
+                                                                                    Command="{Binding $parent[UserControl].DataContext.EditCommandCommand}"
+                                                                                    CommandParameter="{Binding}">
+                                                                                <mi:MaterialIcon Kind="PencilOutline" Width="17" Height="17" />
+                                                                            </Button>
+                                                                            <Button Classes="icon" ToolTip.Tip="삭제"
+                                                                                    Command="{Binding $parent[UserControl].DataContext.DeleteCommandCommand}"
+                                                                                    CommandParameter="{Binding}">
+                                                                                <mi:MaterialIcon Kind="TrashCanOutline" Width="17" Height="17" />
+                                                                            </Button>
+                                                                        </StackPanel>
+                                                                    </Grid>
+                                                                </Border>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </DockPanel>
+
+        <!-- 대상 · 직접 입력 · 출력 -->
+        <DockPanel Grid.Column="1" Margin="22,0,0,0">
+
+            <!-- 대상 장비 -->
+            <Border DockPanel.Dock="Top" Classes="card" Padding="16,14,16,6">
+                <StackPanel>
+                    <Grid Margin="0,0,0,12">
+                        <TextBlock Text="{Binding TargetSummary}" Classes="cardTitle" />
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="6">
+                            <Button Content="전체" Padding="10,3" FontSize="12" Command="{Binding SelectAllCommand}" />
+                            <Button Content="해제" Padding="10,3" FontSize="12" Command="{Binding SelectNoneCommand}" />
+                        </StackPanel>
+                    </Grid>
+                    <TextBlock Text="연결된 장비가 없습니다. 장비 탭에서 먼저 연결하세요." Classes="caption" Margin="0,0,0,8"
+                               IsVisible="{Binding !Devices.Count}" />
+                    <ScrollViewer MaxHeight="118" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding Devices}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <ToggleButton Classes="chip" IsChecked="{Binding IsSelected}" ToolTip.Tip="{Binding Serial}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Ellipse Width="7" Height="7" Fill="{Binding StateBrush}" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding DisplayName}" FontSize="12.5" Margin="7,0,0,0" />
+                                            <TextBlock Text="{Binding Serial}" Classes="mono" FontSize="11.5" Opacity="0.7"
+                                                       Margin="7,0,0,0" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </ToggleButton>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </StackPanel>
+            </Border>
+
+            <!-- 직접 입력 -->
+            <Border DockPanel.Dock="Top" Classes="card" Padding="16,14" Margin="0,12,0,0">
+                <StackPanel>
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                        <TextBlock Text="adb" Classes="mono" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,10,0"
+                                   Foreground="{DynamicResource AccentTextBrush}" />
+                        <TextBox x:Name="AdhocBox" Grid.Column="1" Text="{Binding AdhocText}"
+                                 FontFamily="{StaticResource MonoFont}" Watermark="shell getprop ro.product.model" />
+                        <Button Grid.Column="2" Classes="primary" Margin="8,0,0,0" MinWidth="84"
+                                HorizontalContentAlignment="Center" Command="{Binding RunAdhocCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <mi:MaterialIcon Kind="SendOutline" Width="16" Height="16" />
+                                <TextBlock Text="전송" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                    <TextBlock Classes="caption" Margin="0,9,0,0" TextWrapping="Wrap"
+                               Text="선택한 장비마다 adb -s &lt;IP:포트&gt; 를 붙여 동시에 보냅니다. 선택이 없으면 장비 지정 없이 실행합니다." />
+                    <TextBlock Classes="caption tertiary" Margin="0,3,0,0" TextWrapping="Wrap"
+                               Text="Enter 전송 · ↑↓ 이전 명령 · {pkg} {ip} {port} {serial} {id} {name} {home} 치환 · {file} 파일 선택" />
+                </StackPanel>
+            </Border>
+
+            <!-- 출력 -->
+            <Border Margin="0,12,0,0" CornerRadius="10" Background="#12151A" BorderThickness="1" ClipToBounds="True"
+                    BorderBrush="{DynamicResource CardStrokeBrush}">
+                <DockPanel>
+                    <Grid DockPanel.Dock="Top" Margin="16,8,8,4">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="출력" FontWeight="SemiBold" Foreground="#D7DEE8" VerticalAlignment="Center" />
+                            <StackPanel Orientation="Horizontal" Margin="12,0,0,0" IsVisible="{Binding IsRunningCommands}">
+                                <ProgressBar IsIndeterminate="True" Width="72" MinWidth="72" Height="3" MinHeight="3" VerticalAlignment="Center" />
+                                <TextBlock Text="실행 중" FontSize="12" Foreground="#8B93A1" Margin="8,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Classes="icon onDark" ToolTip.Tip="실행 중인 명령 중지" Command="{Binding StopCommandsCommand}">
+                                <mi:MaterialIcon Kind="StopCircleOutline" />
+                            </Button>
+                            <Button Classes="icon onDark" ToolTip.Tip="출력 복사 (줄을 골랐으면 고른 줄만)" Click="Copy_Click">
+                                <mi:MaterialIcon Kind="ContentCopy" Width="17" Height="17" />
+                            </Button>
+                            <Button Classes="icon onDark" ToolTip.Tip="출력을 파일로 저장" Click="Save_Click">
+                                <mi:MaterialIcon Kind="ContentSaveOutline" />
+                            </Button>
+                            <Button Classes="icon onDark" ToolTip.Tip="출력 지우기" Command="{Binding ClearConsoleCommand}">
+                                <mi:MaterialIcon Kind="TrashCanOutline" Width="17" Height="17" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                    <Grid Margin="16,4,6,12">
+                        <TextBlock x:Name="ConsoleHint" Text="명령을 실행하면 결과가 여기에 표시됩니다."
+                                   Classes="mono" FontSize="12.5" Foreground="#6B7380" />
+                        <ListBox x:Name="ConsoleList" Classes="console" SelectionMode="Multiple">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Grid>
+                </DockPanel>
+            </Border>
+        </DockPanel>
+    </Grid>
+</UserControl>

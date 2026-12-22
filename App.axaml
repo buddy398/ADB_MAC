@@ -1,0 +1,62 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mi="using:Material.Icons.Avalonia"
+             xmlns:infra="using:AdbDeck.Infrastructure"
+             x:Class="AdbDeck.App"
+             Name="ADB Deck"
+             RequestedThemeVariant="Default">
+    <!-- RequestedThemeVariant=Default: 시스템의 라이트/다크 설정을 따른다 -->
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <!-- 색상은 운영체제의 테마 리소스에 기대지 않고 직접 정한다 (Windows·macOS 에서 같은 모양) -->
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="AppBackgroundBrush" Color="#F1F1F1" />
+                    <SolidColorBrush x:Key="LayerBrush" Color="#F8F8F8" />
+                    <SolidColorBrush x:Key="CardBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="CardStrokeBrush" Color="#E2E2E2" />
+                    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#1B1B1B" />
+                    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#5E5E5E" />
+                    <SolidColorBrush x:Key="TextTertiaryBrush" Color="#8C8C8C" />
+                    <SolidColorBrush x:Key="SubtleBrush" Color="#ECECEC" />
+                    <SolidColorBrush x:Key="SubtleStrongBrush" Color="#DFDFDF" />
+                    <SolidColorBrush x:Key="ControlBrush" Color="#FBFBFB" />
+                    <SolidColorBrush x:Key="AccentBrush" Color="#0067C0" />
+                    <SolidColorBrush x:Key="AccentHoverBrush" Color="#1975C5" />
+                    <SolidColorBrush x:Key="AccentPressedBrush" Color="#3183CA" />
+                    <SolidColorBrush x:Key="OnAccentBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="AccentTextBrush" Color="#005FB8" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="AppBackgroundBrush" Color="#202020" />
+                    <SolidColorBrush x:Key="LayerBrush" Color="#272727" />
+                    <SolidColorBrush x:Key="CardBrush" Color="#323232" />
+                    <SolidColorBrush x:Key="CardStrokeBrush" Color="#3D3D3D" />
+                    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#C8C8C8" />
+                    <SolidColorBrush x:Key="TextTertiaryBrush" Color="#8E8E8E" />
+                    <SolidColorBrush x:Key="SubtleBrush" Color="#3C3C3C" />
+                    <SolidColorBrush x:Key="SubtleStrongBrush" Color="#484848" />
+                    <SolidColorBrush x:Key="ControlBrush" Color="#383838" />
+                    <SolidColorBrush x:Key="AccentBrush" Color="#4CC2FF" />
+                    <SolidColorBrush x:Key="AccentHoverBrush" Color="#47B1E8" />
+                    <SolidColorBrush x:Key="AccentPressedBrush" Color="#42A1D2" />
+                    <SolidColorBrush x:Key="OnAccentBrush" Color="#000000" />
+                    <SolidColorBrush x:Key="AccentTextBrush" Color="#99EBFF" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+
+            <infra:EnumEqualsConverter x:Key="EnumEquals" />
+
+            <!-- 고정폭 글꼴: Windows 는 Cascadia Mono/Consolas, macOS 는 Menlo -->
+            <FontFamily x:Key="MonoFont">Cascadia Mono,Consolas,Menlo,Monaco,monospace</FontFamily>
+        </ResourceDictionary>
+    </Application.Resources>
+
+    <Application.Styles>
+        <FluentTheme />
+        <mi:MaterialIconStyles />
+        <StyleInclude Source="avares://AdbDeck/Themes/Styles.axaml" />
+    </Application.Styles>
+</Application>

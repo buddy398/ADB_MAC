@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key><string>ADB Deck</string>
+    <key>CFBundleDisplayName</key><string>ADB Deck</string>
+    <key>CFBundleIdentifier</key><string>com.adbdeck.app</string>
+    <key>CFBundleExecutable</key><string>AdbDeck</string>
+    <key>CFBundleIconFile</key><string>app.icns</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>1.0.0</string>
+    <key>CFBundleVersion</key><string>1.0.0</string>
+    <key>LSMinimumSystemVersion</key><string>12.0</string>
+    <key>LSApplicationCategoryType</key><string>public.app-category.developer-tools</string>
+    <key>NSHighResolutionCapable</key><true/>
+    <key>NSPrincipalClass</key><string>NSApplication</string>
+    <key>NSAppleEventsUsageDescription</key><string>터미널에서 adb shell 을 열 때 사용합니다.</string>
+    <key>NSLocalNetworkUsageDescription</key><string>같은 네트워크의 Android 장비를 찾고 ADB 로 연결합니다.</string>
+</dict>
+</plist>

@@ -1,0 +1,50 @@
+is_global = true
+build_property.AvaloniaNameGeneratorIsEnabled = true
+build_property.AvaloniaNameGeneratorBehavior = InitializeComponent
+build_property.AvaloniaNameGeneratorDefaultFieldModifier = internal
+build_property.AvaloniaNameGeneratorFilterByPath = *
+build_property.AvaloniaNameGeneratorFilterByNamespace = *
+build_property.AvaloniaNameGeneratorViewFileNamingStrategy = NamespaceAndClassName
+build_property.AvaloniaNameGeneratorAttachDevTools = true
+build_property.AvaloniaUseCompiledBindingsByDefault = false
+build_property.AvaloniaMainPackageVersion = 11.3.24
+build_property.AvaloniaPreviewerNetCoreToolPath = C:\Users\신은식\.nuget\packages\avalonia\11.3.24\buildTransitive\\..\tools\netstandard2.0\designer\Avalonia.Designer.HostApp.dll
+build_property.AvaloniaResourcePaths = D:\02_Source\ADB_MAC\Assets\app.icns,D:\02_Source\ADB_MAC\Assets\app.ico,D:\02_Source\ADB_MAC\Assets\app.png,D:\02_Source\ADB_MAC\Assets\app.ico,D:\02_Source\ADB_MAC\App.axaml,D:\02_Source\ADB_MAC\MainWindow.axaml,D:\02_Source\ADB_MAC\Themes\Styles.axaml,D:\02_Source\ADB_MAC\Views\CommandsView.axaml,D:\02_Source\ADB_MAC\Views\DevicesView.axaml,D:\02_Source\ADB_MAC\Views\ScanView.axaml,D:\02_Source\ADB_MAC\Views\SettingsView.axaml
+build_property.TargetFramework = net10.0
+build_property.TargetFrameworkIdentifier = .NETCoreApp
+build_property.TargetFrameworkVersion = v10.0
+build_property.TargetPlatformMinVersion = 
+build_property.UsingMicrosoftNETSdkWeb = 
+build_property.ProjectTypeGuids = 
+build_property.InvariantGlobalization = 
+build_property.PlatformNeutralAssembly = 
+build_property.EnforceExtendedAnalyzerRules = 
+build_property.EntryPointFilePath = 
+build_property._SupportedPlatformList = Linux,macOS,Windows
+build_property.RootNamespace = AdbDeck
+build_property.ProjectDir = D:\02_Source\ADB_MAC\
+build_property.EnableComHosting = 
+build_property.EnableGeneratedComInterfaceComImportInterop = 
+build_property.EffectiveAnalysisLevelStyle = 10.0
+build_property.EnableCodeStyleSeverity = 
+
+[D:/02_Source/ADB_MAC/App.axaml]
+build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
+
+[D:/02_Source/ADB_MAC/MainWindow.axaml]
+build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
+
+[D:/02_Source/ADB_MAC/Themes/Styles.axaml]
+build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
+
+[D:/02_Source/ADB_MAC/Views/CommandsView.axaml]
+build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
+
+[D:/02_Source/ADB_MAC/Views/DevicesView.axaml]
+build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
+
+[D:/02_Source/ADB_MAC/Views/ScanView.axaml]
+build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
+
+[D:/02_Source/ADB_MAC/Views/SettingsView.axaml]
+build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
