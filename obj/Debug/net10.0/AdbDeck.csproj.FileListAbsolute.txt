@@ -127,3 +127,8 @@ D:\02_Source\ADB_MAC\obj\distcheck\runtimes\osx\native\libSkiaSharp.dylib
 D:\02_Source\ADB_MAC\obj\distcheck\runtimes\win-arm64\native\libSkiaSharp.dll
 D:\02_Source\ADB_MAC\obj\distcheck\runtimes\win-x64\native\libSkiaSharp.dll
 D:\02_Source\ADB_MAC\obj\distcheck\runtimes\win-x86\native\libSkiaSharp.dll
+C:\Users\신은식\AppData\Local\Temp\claude\s\038995399458\scratchpad\build_ADB_MAC\AdbDeck.exe
+C:\Users\신은식\AppData\Local\Temp\claude\s\038995399458\scratchpad\build_ADB_MAC\AdbDeck.deps.json
+C:\Users\신은식\AppData\Local\Temp\claude\s\038995399458\scratchpad\build_ADB_MAC\AdbDeck.runtimeconfig.json
+C:\Users\신은식\AppData\Local\Temp\claude\s\038995399458\scratchpad\build_ADB_MAC\AdbDeck.dll
+C:\Users\신은식\AppData\Local\Temp\claude\s\038995399458\scratchpad\build_ADB_MAC\AdbDeck.pdb

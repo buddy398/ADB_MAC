@@ -9,7 +9,7 @@ build_property.AvaloniaNameGeneratorAttachDevTools = true
 build_property.AvaloniaUseCompiledBindingsByDefault = false
 build_property.AvaloniaMainPackageVersion = 11.3.24
 build_property.AvaloniaPreviewerNetCoreToolPath = C:\Users\신은식\.nuget\packages\avalonia\11.3.24\buildTransitive\\..\tools\netstandard2.0\designer\Avalonia.Designer.HostApp.dll
-build_property.AvaloniaResourcePaths = D:\02_Source\ADB_MAC\Assets\app.icns,D:\02_Source\ADB_MAC\Assets\app.ico,D:\02_Source\ADB_MAC\Assets\app.png,D:\02_Source\ADB_MAC\Assets\app.ico,D:\02_Source\ADB_MAC\App.axaml,D:\02_Source\ADB_MAC\MainWindow.axaml,D:\02_Source\ADB_MAC\Themes\Styles.axaml,D:\02_Source\ADB_MAC\Views\CommandsView.axaml,D:\02_Source\ADB_MAC\Views\DevicesView.axaml,D:\02_Source\ADB_MAC\Views\ScanView.axaml,D:\02_Source\ADB_MAC\Views\SettingsView.axaml
+build_property.AvaloniaResourcePaths = D:\02_Source\ADB_MAC\Assets\app.icns,D:\02_Source\ADB_MAC\Assets\app.ico,D:\02_Source\ADB_MAC\Assets\app.png,D:\02_Source\ADB_MAC\Assets\app.ico,D:\02_Source\ADB_MAC\App.axaml,D:\02_Source\ADB_MAC\MainWindow.axaml,D:\02_Source\ADB_MAC\Themes\Styles.axaml,D:\02_Source\ADB_MAC\Views\CommandsView.axaml,D:\02_Source\ADB_MAC\Views\DevicesView.axaml,D:\02_Source\ADB_MAC\Views\InstallView.axaml,D:\02_Source\ADB_MAC\Views\ScanView.axaml,D:\02_Source\ADB_MAC\Views\SettingsView.axaml
 build_property.TargetFramework = net10.0
 build_property.TargetFrameworkIdentifier = .NETCoreApp
 build_property.TargetFrameworkVersion = v10.0
@@ -41,6 +41,9 @@ build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
 build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
 
 [D:/02_Source/ADB_MAC/Views/DevicesView.axaml]
+build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
+
+[D:/02_Source/ADB_MAC/Views/InstallView.axaml]
 build_metadata.AdditionalFiles.SourceItemGroup = AvaloniaXaml
 
 [D:/02_Source/ADB_MAC/Views/ScanView.axaml]

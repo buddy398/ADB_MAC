@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "dgSpecHash": "P/Ykh9G0ylg=",
+  "dgSpecHash": "9UGtq7aeLNs=",
   "success": true,
   "projectFilePath": "D:\\02_Source\\ADB_MAC\\AdbDeck.csproj",
   "expectedPackageFiles": [
@@ -28,7 +28,10 @@
     "C:\\Users\\신은식\\.nuget\\packages\\skiasharp.nativeassets.macos\\2.88.9\\skiasharp.nativeassets.macos.2.88.9.nupkg.sha512",
     "C:\\Users\\신은식\\.nuget\\packages\\skiasharp.nativeassets.webassembly\\2.88.9\\skiasharp.nativeassets.webassembly.2.88.9.nupkg.sha512",
     "C:\\Users\\신은식\\.nuget\\packages\\skiasharp.nativeassets.win32\\2.88.9\\skiasharp.nativeassets.win32.2.88.9.nupkg.sha512",
-    "C:\\Users\\신은식\\.nuget\\packages\\tmds.dbus.protocol\\0.21.3\\tmds.dbus.protocol.0.21.3.nupkg.sha512"
+    "C:\\Users\\신은식\\.nuget\\packages\\tmds.dbus.protocol\\0.21.3\\tmds.dbus.protocol.0.21.3.nupkg.sha512",
+    "C:\\Users\\신은식\\.nuget\\packages\\microsoft.netcore.app.runtime.osx-x64\\10.0.11\\microsoft.netcore.app.runtime.osx-x64.10.0.11.nupkg.sha512",
+    "C:\\Users\\신은식\\.nuget\\packages\\microsoft.aspnetcore.app.runtime.osx-x64\\10.0.11\\microsoft.aspnetcore.app.runtime.osx-x64.10.0.11.nupkg.sha512",
+    "C:\\Users\\신은식\\.nuget\\packages\\microsoft.netcore.app.host.osx-x64\\10.0.11\\microsoft.netcore.app.host.osx-x64.10.0.11.nupkg.sha512"
   ],
   "logs": []
 }

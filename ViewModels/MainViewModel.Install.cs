@@ -11,7 +11,7 @@ using AdbDeck.Services;
 namespace AdbDeck.ViewModels;
 
 /// <summary>
-/// APK 설치 화면: 고른 폴더의 APK 를 연결된 장비(선택이 있으면 선택한 장비)에 설치한다.
+/// APK 설치 화면: 고른 APK 파일(또는 고른 폴더 목록의 APK)을 연결된 장비(선택이 있으면 선택한 장비)에 설치한다.
 /// 설치는 adb install 대신 장비로 복사한 뒤 pm install 로 한다 (큰 APK·느린 무선 연결에서 더 안정적).
 /// </summary>
 public sealed partial class MainViewModel
@@ -31,6 +31,7 @@ public sealed partial class MainViewModel
     public ObservableCollection<ApkFileItem> ApkFiles { get; } = new();
     public ObservableCollection<InstallTargetItem> InstallTargets { get; } = new();
 
+    public ICommand ChooseApkFileCommand { get; private set; } = null!;
     public ICommand ChooseApkFolderCommand { get; private set; } = null!;
     public ICommand OpenApkFolderCommand { get; private set; } = null!;
     public ICommand ReloadApkFilesCommand { get; private set; } = null!;
@@ -78,6 +79,7 @@ public sealed partial class MainViewModel
 
     private void InitInstall()
     {
+        ChooseApkFileCommand = new AsyncRelayCommand(_ => ChooseApkFileAsync(), _ => !IsInstalling, allowConcurrent: true);
         ChooseApkFolderCommand = new AsyncRelayCommand(ChooseApkFolderAsync);
         OpenApkFolderCommand = new RelayCommand(OpenApkFolder, () => Directory.Exists(Settings.ApkFolder));
         ReloadApkFilesCommand = new AsyncRelayCommand(ReloadApkFilesAsync, allowConcurrent: true);
@@ -98,7 +100,7 @@ public sealed partial class MainViewModel
         ApkFiles.CollectionChanged += (_, _) => OnPropertyChanged(nameof(ApkCountText));
 
         WatchApkFolder();
-        ApkListStatus = Settings.ApkFolder.Length == 0 ? "APK 가 있는 폴더를 선택하세요." : "";
+        ApkListStatus = Settings.ApkFolder.Length == 0 ? "[APK 선택] 으로 파일을 고르거나, APK 가 있는 폴더를 선택하세요." : "";
     }
 
     private void ShutdownInstall()
@@ -115,7 +117,25 @@ public sealed partial class MainViewModel
         return (selected.Count > 0 ? selected : Devices.ToList()).Where(d => d.IsOnline).ToList();
     }
 
-    // ───────────────────────── 폴더 / 목록 ─────────────────────────
+    // ───────────────────────── 파일 / 폴더 / 목록 ─────────────────────────
+
+    /// <summary>APK 파일을 직접 골라 바로 설치한다. 목록은 그 파일이 있는 폴더로 바꾼다.</summary>
+    private async Task ChooseApkFileAsync()
+    {
+        var start = Directory.Exists(Settings.ApkFolder) ? Settings.ApkFolder : Path.Combine(Platform.HomeFolder, "Downloads");
+        var path = await Ui.PickFileAsync("설치할 APK 선택", start, ("APK 파일", "*.apk"));
+        if (path == null) return;
+        await InstallApkFileAsync(path);
+    }
+
+    private async Task InstallApkFileAsync(string path)
+    {
+        // 같은 폴더의 다른 APK 도 목록에서 바로 고를 수 있게 폴더를 맞춘다 (OnApkFolderChangedAsync 가 목록을 읽는다).
+        if (Path.GetDirectoryName(path) is { Length: > 0 } folder) Settings.ApkFolder = folder;
+
+        var item = await Task.Run(() => new ApkFileItem(new FileInfo(path), ApkManifest.TryRead(path)));
+        await InstallApkAsync(item);
+    }
 
     private async Task ChooseApkFolderAsync()
     {
@@ -150,7 +170,7 @@ public sealed partial class MainViewModel
         if (folder.Length == 0)
         {
             ApkFiles.Clear();
-            ApkListStatus = "APK 가 있는 폴더를 선택하세요.";
+            ApkListStatus = "[APK 선택] 으로 파일을 고르거나, APK 가 있는 폴더를 선택하세요.";
             return;
         }
         if (!Directory.Exists(folder))
