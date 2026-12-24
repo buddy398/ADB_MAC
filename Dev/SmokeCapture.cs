@@ -34,8 +34,14 @@ internal static class SmokeCapture
             Save(root, Path.Combine(folder, page + ".png"));
         }
 
-        // 명령어 화면: 분류를 모두 접어 섹션 전체가 보이게 한 모습.
+        // 명령어 화면: 대상 장비를 두 대 고른 모습.
         vm.Page = AppPage.Commands;
+        foreach (var d in vm.Devices.Take(2)) d.IsSelected = true;
+        await Task.Delay(400);
+        Save(root, Path.Combine(folder, "CommandsSelected.png"));
+        foreach (var d in vm.Devices) d.IsSelected = false;
+
+        // 명령어 화면: 분류를 모두 접어 섹션 전체가 보이게 한 모습.
         vm.ToggleGroupsCommand.Execute(null);
         await Task.Delay(400);
         Save(root, Path.Combine(folder, "CommandsCollapsed.png"));

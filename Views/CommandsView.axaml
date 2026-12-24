@@ -186,38 +186,73 @@
         <DockPanel Grid.Column="1" Margin="22,0,0,0">
 
             <!-- 대상 장비 -->
-            <Border DockPanel.Dock="Top" Classes="card" Padding="16,14,16,6">
+            <Border DockPanel.Dock="Top" Classes="card" Padding="16,14,8,14">
                 <StackPanel>
-                    <Grid Margin="0,0,0,12">
-                        <TextBlock Text="{Binding TargetSummary}" Classes="cardTitle" />
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="6">
-                            <Button Content="전체" Padding="10,3" FontSize="12" Command="{Binding SelectAllCommand}" />
-                            <Button Content="해제" Padding="10,3" FontSize="12" Command="{Binding SelectNoneCommand}" />
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,0,8,12">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <TextBlock Text="대상 장비" Classes="cardTitle" />
+                            <Border Classes="chip" Margin="0" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding TargetSummary}" Classes="chipText" />
+                            </Border>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                            <Button Content="전체 선택" Padding="10,3" FontSize="12" Command="{Binding SelectAllCommand}" />
+                            <Button Content="선택 해제" Padding="10,3" FontSize="12" Command="{Binding SelectNoneCommand}" />
                         </StackPanel>
                     </Grid>
-                    <TextBlock Text="연결된 장비가 없습니다. 장비 탭에서 먼저 연결하세요." Classes="caption" Margin="0,0,0,8"
+
+                    <TextBlock Text="등록된 장비가 없습니다. 아래에 IP 를 넣어 연결하거나 [장비] 화면에서 연결하세요."
+                               Classes="caption" Margin="0,0,8,10" TextWrapping="Wrap"
                                IsVisible="{Binding !Devices.Count}" />
-                    <ScrollViewer MaxHeight="118" VerticalScrollBarVisibility="Auto">
+
+                    <!-- 두 칸씩 같은 너비로 늘어놓는다 -->
+                    <ScrollViewer MaxHeight="172" VerticalScrollBarVisibility="Auto">
                         <ItemsControl ItemsSource="{Binding Devices}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
-                                    <WrapPanel />
+                                    <UniformGrid Columns="2" VerticalAlignment="Top" />
                                 </ItemsPanelTemplate>
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <ToggleButton Classes="chip" IsChecked="{Binding IsSelected}" ToolTip.Tip="{Binding Serial}">
-                                        <StackPanel Orientation="Horizontal">
-                                            <Ellipse Width="7" Height="7" Fill="{Binding StateBrush}" VerticalAlignment="Center" />
-                                            <TextBlock Text="{Binding DisplayName}" FontSize="12.5" Margin="7,0,0,0" />
-                                            <TextBlock Text="{Binding Serial}" Classes="mono" FontSize="11.5" Opacity="0.7"
-                                                       Margin="7,0,0,0" VerticalAlignment="Center" />
-                                        </StackPanel>
+                                    <ToggleButton Classes="target" Classes.offline="{Binding !IsOnline}"
+                                                  IsChecked="{Binding IsSelected}" ToolTip.Tip="{Binding Serial}">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <StackPanel>
+                                                <StackPanel Orientation="Horizontal" Spacing="7">
+                                                    <Ellipse Width="7" Height="7" Fill="{Binding StateBrush}" VerticalAlignment="Center" />
+                                                    <TextBlock Text="{Binding DisplayName}" FontSize="12.5" FontWeight="SemiBold"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding Serial}" Classes="mono" FontSize="11" Margin="14,2,0,0"
+                                                           TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextSecondaryBrush}" />
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="1" Text="연결 안 됨" FontSize="11" Margin="8,0,0,0"
+                                                       VerticalAlignment="Center" IsVisible="{Binding !IsOnline}"
+                                                       Foreground="{DynamicResource TextTertiaryBrush}" />
+                                            <mi:MaterialIcon Grid.Column="1" Kind="{Binding KindIcon}" Width="16" Height="16"
+                                                             Margin="8,0,0,0" IsVisible="{Binding IsOnline}"
+                                                             Foreground="{DynamicResource TextTertiaryBrush}" />
+                                        </Grid>
                                     </ToggleButton>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
                     </ScrollViewer>
+
+                    <!-- IP 로 바로 연결해서 대상에 넣기 -->
+                    <Grid ColumnDefinitions="*,Auto" Margin="0,4,8,0">
+                        <TextBox x:Name="TargetAddressBox" Text="{Binding TargetAddress}" FontFamily="{StaticResource MonoFont}"
+                                 Watermark="IP 또는 IP:포트 를 넣어 연결하고 대상에 추가 (기본 5555)" />
+                        <Button Grid.Column="1" Margin="8,0,0,0" MinWidth="76" Command="{Binding AddTargetAddressCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <mi:MaterialIcon Kind="LanConnect" Width="16" Height="16" />
+                                <TextBlock Text="연결" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                    <TextBlock Text="선택한 장비가 없으면 명령을 실행할 때 대상을 고르는 창이 뜹니다."
+                               Classes="caption" Margin="0,8,8,0" />
                 </StackPanel>
             </Border>
 

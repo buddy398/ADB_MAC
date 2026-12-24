@@ -28,6 +28,7 @@ public partial class CommandsView : UserControl
         // 입력 칸이 ↑↓ 를 먼저 가져가지 않도록 터널 단계에서 받는다.
         AdhocBox.AddHandler(KeyDownEvent, AdhocBox_KeyDown, RoutingStrategies.Tunnel);
         ConsoleList.AddHandler(KeyDownEvent, ConsoleList_KeyDown, RoutingStrategies.Tunnel);
+        TargetAddressBox.KeyDown += TargetAddressBox_KeyDown;
     }
 
     private void OnDataContextChanged(object? sender, EventArgs e)
@@ -112,6 +113,14 @@ public partial class CommandsView : UserControl
         bool copy = e.Key == Key.C && (e.KeyModifiers.HasFlag(KeyModifiers.Control) || e.KeyModifiers.HasFlag(KeyModifiers.Meta));
         if (!copy) return;
         Copy_Click(sender, e);
+        e.Handled = true;
+    }
+
+    /// <summary>대상 장비 IP 칸: Enter 로 연결.</summary>
+    private void TargetAddressBox_KeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter || _vm == null) return;
+        if (_vm.AddTargetAddressCommand.CanExecute(null)) _vm.AddTargetAddressCommand.Execute(null);
         e.Handled = true;
     }
 

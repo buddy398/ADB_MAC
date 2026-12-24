@@ -224,6 +224,56 @@
         <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}" />
     </Style>
 
+    <!-- 명령어 화면의 대상 장비 한 줄: 체크 상자 + 내용. 선택하면 강조색 테두리와 옅은 배경 -->
+    <Style Selector="ToggleButton.target">
+        <Setter Property="Background" Value="{DynamicResource ControlBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+        <Setter Property="Margin" Value="0,0,8,8" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel>
+                    <Border Name="back" CornerRadius="8" BorderThickness="1"
+                            Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" />
+                    <Border Name="tint" CornerRadius="8" Opacity="0" Background="{DynamicResource AccentBrush}" />
+                    <Grid ColumnDefinitions="Auto,*" Margin="10,7">
+                        <Border Name="box" Width="18" Height="18" CornerRadius="4" BorderThickness="1.5"
+                                VerticalAlignment="Center" Margin="0,0,10,0"
+                                BorderBrush="{DynamicResource TextTertiaryBrush}">
+                            <mi:MaterialIcon Name="mark" Kind="Check" Width="13" Height="13" IsVisible="False"
+                                             Foreground="{DynamicResource OnAccentBrush}" />
+                        </Border>
+                        <ContentPresenter Grid.Column="1" VerticalAlignment="Center" HorizontalContentAlignment="Stretch"
+                                          Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+                    </Grid>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+    <Style Selector="ToggleButton.target:pointerover">
+        <Setter Property="Background" Value="{DynamicResource SubtleBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.target:checked">
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.target:checked /template/ Border#tint">
+        <Setter Property="Opacity" Value="0.14" />
+    </Style>
+    <Style Selector="ToggleButton.target:checked /template/ Border#box">
+        <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+    </Style>
+    <Style Selector="ToggleButton.target:checked /template/ mi|MaterialIcon#mark">
+        <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <!-- 연결되지 않은 장비는 흐리게 -->
+    <Style Selector="ToggleButton.target.offline">
+        <Setter Property="Opacity" Value="0.55" />
+    </Style>
+
     <!-- 접고 펴는 제목 줄 (섹션·분류). 체크 여부와 상관없이 배경은 투명 -->
     <Style Selector="ToggleButton.header">
         <Setter Property="Background" Value="Transparent" />

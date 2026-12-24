@@ -46,6 +46,12 @@ public sealed partial class MainViewModel
     public ICommand RunAdhocCommand { get; private set; } = null!;
     public ICommand StopCommandsCommand { get; private set; } = null!;
     public ICommand ClearConsoleCommand { get; private set; } = null!;
+    public ICommand AddTargetAddressCommand { get; private set; } = null!;
+
+    private string _targetAddress = "";
+
+    /// <summary>대상 장비 칸 아래의 IP 입력. [연결] 하면 연결해서 대상에 넣는다.</summary>
+    public string TargetAddress { get => _targetAddress; set => Set(ref _targetAddress, value ?? ""); }
 
     /// <summary>콘솔에 덧붙일 텍스트. UI 스레드에서 발생한다.</summary>
     public event Action<string>? ConsoleAppended;
@@ -73,6 +79,8 @@ public sealed partial class MainViewModel
         MergeBuiltinCommands();
 #endif
         foreach (var command in _data.Commands) CommandItems.Add(command);
+        // 실행할 때는 분류를 모두 접은 상태로 시작한다 (섹션의 접힘 상태는 그대로 둔다).
+        _data.ExpandedCategories.Clear();
         RebuildGroups();
 
         AddCommandCommand = new AsyncRelayCommand(() => EditCommandAsync(null), allowConcurrent: true);
@@ -82,6 +90,7 @@ public sealed partial class MainViewModel
         RunSavedCommand = new AsyncRelayCommand(p => RunSavedAsync((SavedCommand)p!), allowConcurrent: true);
         RunAdhocCommand = new AsyncRelayCommand(RunAdhocAsync, allowConcurrent: true);
         StopCommandsCommand = new RelayCommand(StopRunningCommands, () => IsRunningCommands);
+        AddTargetAddressCommand = new AsyncRelayCommand(AddTargetAddressAsync);
         ClearConsoleCommand = new RelayCommand(() =>
         {
             _consoleQueue.Clear();
@@ -158,16 +167,6 @@ public sealed partial class MainViewModel
         merged.AddRange(remaining);
         _data.Commands = merged;
 
-        if (_data.ExpandedCategories.Count == 0)
-            _data.ExpandedCategories.Add(CommandGroup.MakeKey(BuiltinCommands.SectionGeneral, BuiltinCommands.CategoryOrder[0]));
-
-        // 프로젝트 테스트 섹션이 처음 생길 때는 내용이 바로 보이도록 펼쳐 둔다.
-        if (_data.CommandSetVersion < ProjectsSinceVersion)
-            foreach (var category in builtins.Where(b => b.ProjectId.Length > 0).Select(b => b.Category).Distinct())
-            {
-                var key = CommandGroup.MakeKey(BuiltinCommands.SectionProject, category);
-                if (!_data.ExpandedCategories.Contains(key)) _data.ExpandedCategories.Add(key);
-            }
         _data.CommandSetVersion = BuiltinCommands.Version;
         _data.CommandsSeeded = true;
         ScheduleSave();
@@ -533,13 +532,15 @@ public sealed partial class MainViewModel
         var steps = ParseSteps(command);
         if (steps.Count == 0) return;
 
-        var targets = global
-            ? new List<DeviceItem?> { null }
-            : Devices.Where(d => d.IsSelected).Cast<DeviceItem?>().ToList();
-        if (targets.Count == 0)
+        List<DeviceItem?> targets;
+        if (global)
         {
-            Toast("명령을 보낼 장비를 선택하세요.", ToastKind.Warning);
-            return;
+            targets = new List<DeviceItem?> { null };
+        }
+        else
+        {
+            if (await CommandTargetDevicesAsync() is not { } devices) return;
+            targets = devices.Cast<DeviceItem?>().ToList();
         }
 
         // {file}: 실행할 때 PC 의 파일을 한 번 고른다 (선택한 모든 장비에 같은 파일).
@@ -592,6 +593,107 @@ public sealed partial class MainViewModel
             cts.Dispose();
             SetRunningCount(_runningCount - 1);
         }
+    }
+
+    /// <summary>
+    /// 명령을 보낼 장비. 선택한 장비 중 연결된 것이 있으면 그 장비들(연결 안 된 장비는 건너뜀).
+    /// 선택이 없거나 선택한 장비가 모두 연결되어 있지 않으면 고르는 창을 띄운다. 취소하면 null.
+    /// </summary>
+    private async Task<List<DeviceItem>?> CommandTargetDevicesAsync()
+    {
+        var selected = Devices.Where(d => d.IsSelected).ToList();
+        var targets = selected.Where(d => d.IsOnline).ToList();
+        if (targets.Count > 0)
+        {
+            var skipped = selected.Where(d => !d.IsOnline).ToList();
+            if (skipped.Count > 0)
+                WriteConsole($"\n※ 연결되지 않은 장비는 건너뜁니다: {string.Join(", ", skipped.Select(d => d.DisplayName))}");
+            return targets;
+        }
+        return await PickCommandTargetsAsync(selected.Count > 0);
+    }
+
+    /// <summary>대상 장비 칸에서 IP 로 연결하고, 연결되면 명령 대상으로 선택해 둔다.</summary>
+    private async Task AddTargetAddressAsync()
+    {
+        if (!RequireAdb()) return;
+        if (NormalizeAddress(TargetAddress) is not { } address)
+        {
+            Toast("IP 주소 또는 IP:포트 형식으로 입력하세요. 예: 192.168.0.10:5555", ToastKind.Warning);
+            return;
+        }
+        var item = GetOrAddDevice(address);
+        EnsureSaved(item);
+        UpdateSummary();
+        SyncScanRegistered();
+        if (!item.IsOnline && !await ConnectDeviceAsync(item)) return;   // 실패는 ConnectDeviceAsync 가 알렸다.
+        item.IsSelected = true;
+        TargetAddress = "";
+        await RefreshDevicesAsync();
+    }
+
+    /// <summary>
+    /// 대상 장비 고르기 창: 연결된 장비를 체크하거나 IP 를 직접 넣는다. IP 는 먼저 연결한다.
+    /// 고른 장비는 '대상 장비' 에 선택된 채로 남겨 다음 실행부터는 묻지 않는다.
+    /// </summary>
+    /// <param name="selectedOffline">선택한 장비가 있었지만 모두 연결되어 있지 않은 경우.</param>
+    private async Task<List<DeviceItem>?> PickCommandTargetsAsync(bool selectedOffline)
+    {
+        var online = Devices.Where(d => d.IsOnline).ToList();
+        string message = selectedOffline
+            ? "선택한 장비가 연결되어 있지 않습니다. 명령을 보낼 장비를 고르거나 IP 를 입력하세요."
+            : online.Count == 0
+                ? "연결된 장비가 없습니다. IP 를 입력하면 연결한 뒤 실행합니다."
+                : "명령을 보낼 장비를 고르거나 IP 를 입력하세요.";
+
+        var fields = online.Select(d => new FormField
+        {
+            Key = "dev:" + d.Serial,
+            Label = d.DisplayName == d.Serial ? d.Serial : $"{d.DisplayName}  ({d.Serial})",
+            Value = online.Count == 1 ? "true" : "false",
+            IsCheck = true,
+        }).ToList();
+        fields.Add(new FormField { Key = "ip", Label = "IP 로 연결해서 실행", Hint = $"IP 또는 IP:포트 (기본 {DefaultPort})", Mono = true });
+
+        var values = await FormDialog.ShowAsync("대상 장비 선택", message, fields, "실행");
+        if (values == null) return null;
+
+        var picked = online.Where(d => values["dev:" + d.Serial] == "true").ToList();
+
+        var ipText = values["ip"].Trim();
+        if (ipText.Length > 0)
+        {
+            if (NormalizeAddress(ipText) is not { } address)
+            {
+                Toast("IP 주소 또는 IP:포트 형식으로 입력하세요. 예: 192.168.0.10:5555", ToastKind.Warning);
+                return null;
+            }
+            var item = GetOrAddDevice(address);
+            EnsureSaved(item);
+            if (item.IsOnline || await ConnectDeviceAsync(item))
+            {
+                if (!picked.Contains(item)) picked.Add(item);
+            }
+            else if (picked.Count == 0)
+            {
+                return null;   // 연결 실패는 ConnectDeviceAsync 가 알렸다.
+            }
+            else
+            {
+                WriteConsole($"\n※ {address} 에 연결하지 못해 빼고 실행합니다.");
+            }
+            UpdateSummary();
+            SyncScanRegistered();
+        }
+
+        if (picked.Count == 0)
+        {
+            Toast("명령을 보낼 장비를 체크하거나 IP 를 입력하세요.", ToastKind.Warning);
+            return null;
+        }
+
+        foreach (var d in Devices) d.IsSelected = picked.Contains(d);
+        return picked;
     }
 
     /// <summary>한 장비에서 단계들을 차례로 실행한다. 실패하면 (@try 가 아닌 한) 남은 단계를 건너뛴다.</summary>

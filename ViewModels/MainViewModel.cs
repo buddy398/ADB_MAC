@@ -57,6 +57,7 @@ public sealed partial class MainViewModel : ObservableObject
         MirrorSelectedCommand = new RelayCommand(MirrorSelected);
         SelectAllCommand = new RelayCommand(() => SetSelection(true));
         SelectNoneCommand = new RelayCommand(() => SetSelection(false));
+        RemoveSelectedCommand = new AsyncRelayCommand(RemoveSelectedAsync);
         BrowseAdbCommand = new AsyncRelayCommand(() => BrowseToolAsync("adb", path => Settings.AdbPath = path));
         BrowseScrcpyCommand = new AsyncRelayCommand(() => BrowseToolAsync("scrcpy", path => Settings.ScrcpyPath = path));
         RestartServerCommand = new AsyncRelayCommand(RestartServerAsync);
@@ -97,6 +98,7 @@ public sealed partial class MainViewModel : ObservableObject
     public ICommand MirrorSelectedCommand { get; }
     public ICommand SelectAllCommand { get; }
     public ICommand SelectNoneCommand { get; }
+    public ICommand RemoveSelectedCommand { get; }
     public ICommand BrowseAdbCommand { get; }
     public ICommand BrowseScrcpyCommand { get; }
     public ICommand RestartServerCommand { get; }
@@ -157,7 +159,8 @@ public sealed partial class MainViewModel : ObservableObject
     };
 
     public int SelectedCount => Devices.Count(d => d.IsSelected);
-    public string TargetSummary => SelectedCount == 0 ? "대상 장비" : $"대상 장비 · {SelectedCount}대 선택";
+    /// <summary>명령어 화면 대상 장비 칸의 개수 표시.</summary>
+    public string TargetSummary => $"선택 {SelectedCount} · 연결 {Devices.Count(d => d.IsOnline)} · 전체 {Devices.Count}";
 
     // ───────────────────────── 시작 / 종료 ─────────────────────────
 
@@ -586,6 +589,45 @@ public sealed partial class MainViewModel : ObservableObject
             "삭제");
         if (confirm == null) return;
 
+        await RemoveDeviceCoreAsync(item);
+        UpdateSummary();
+        SyncScanRegistered();
+    }
+
+    /// <summary>
+    /// 선택한 장비를 목록에서 한꺼번에 삭제한다. USB·에뮬레이터는 연결되어 있으면 새로고침 때 다시 나타나므로
+    /// 카드 메뉴와 마찬가지로 네트워크 장비(IP:포트)만 지운다.
+    /// </summary>
+    private async Task RemoveSelectedAsync()
+    {
+        var selected = Devices.Where(d => d.IsSelected).ToList();
+        var targets = selected.Where(d => d.IsAddress).ToList();
+        int skipped = selected.Count - targets.Count;
+        if (targets.Count == 0)
+        {
+            Toast(selected.Count == 0
+                    ? "삭제할 장비를 선택하세요."
+                    : "USB·에뮬레이터 장비는 목록에서 삭제할 수 없습니다. (네트워크 장비만 가능)",
+                ToastKind.Warning);
+            return;
+        }
+
+        var names = string.Join("\n", targets.Take(10).Select(d => $"· {d.DisplayName} ({d.Serial})"))
+                    + (targets.Count > 10 ? $"\n· 외 {targets.Count - 10}대" : "");
+        var message = $"선택한 장비 {targets.Count}대를 목록에서 삭제할까요? 연결되어 있으면 연결도 해제합니다.\n\n{names}"
+                      + (skipped > 0 ? $"\n\nUSB·에뮬레이터 {skipped}대는 삭제하지 않습니다." : "");
+        if (await FormDialog.ShowAsync("선택 장비 삭제", message, Array.Empty<FormField>(), "삭제") == null) return;
+
+        foreach (var item in targets)
+            await RemoveDeviceCoreAsync(item);
+        UpdateSummary();
+        SyncScanRegistered();
+        Toast($"{targets.Count}대를 목록에서 삭제했습니다.", ToastKind.Success);
+    }
+
+    /// <summary>확인 없이 장비 하나를 지운다: 미러링 중지 → 저장 목록에서 제거 → 연결 해제 → 화면 목록에서 제거.</summary>
+    private async Task RemoveDeviceCoreAsync(DeviceItem item)
+    {
         if (item.IsMirroring) _scrcpy.Stop(item.Serial);
         _data.Devices.RemoveAll(d => d.Serial == item.Serial);
         ScheduleSave();
@@ -593,8 +635,6 @@ public sealed partial class MainViewModel : ObservableObject
             await _adb.DisconnectAsync(item.Serial);
         item.PropertyChanged -= OnDevicePropertyChanged;
         Devices.Remove(item);
-        UpdateSummary();
-        SyncScanRegistered();
     }
 
     public void OpenShell(DeviceItem item)

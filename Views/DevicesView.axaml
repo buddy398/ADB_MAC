@@ -56,6 +56,13 @@
                             <TextBlock Text="선택 미러링" />
                         </StackPanel>
                     </Button>
+                    <Button Command="{Binding RemoveSelectedCommand}"
+                            ToolTip.Tip="선택한 네트워크 장비를 목록에서 삭제합니다 (USB·에뮬레이터 제외)">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <mi:MaterialIcon Kind="TrashCanOutline" Width="16" Height="16" />
+                            <TextBlock Text="선택 삭제" />
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
             </Grid>
         </Border>
